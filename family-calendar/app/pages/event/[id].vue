@@ -7,9 +7,12 @@ const REPEAT_OPTIONS = [
   { value: 'daily', label: '每天' },
   { value: 'weekly', label: '每周' },
   { value: 'biweekly', label: '每两周' },
+  { value: 'triweekly', label: '每三周' },
   { value: 'monthly', label: '每月同日' },
   { value: 'yearly', label: '每年同日' },
 ]
+
+const WEEKLY_INTERVALS: Record<string, number> = { weekly: 1, biweekly: 2, triweekly: 3 }
 
 const route = useRoute()
 const router = useRouter()
@@ -63,7 +66,14 @@ onMounted(async () => {
     form.startTime = detail.startTime ?? '09:00'
     form.memberIds = detail.members.map((member) => member.id)
     form.tagIds = detail.tags.map((tag) => tag.id)
-    form.repeat = detail.freq === 'weekly' && detail.interval === 2 ? 'biweekly' : detail.freq
+    form.repeat =
+      detail.freq === 'weekly'
+        ? detail.interval === 3
+          ? 'triweekly'
+          : detail.interval === 2
+            ? 'biweekly'
+            : 'weekly'
+        : detail.freq
     form.endDate = detail.endDate ?? ''
     form.note = detail.note ?? ''
   } catch (err: any) {
@@ -107,7 +117,7 @@ async function createTag() {
 
 function buildPayload() {
   const repeat = form.repeat
-  const freq = repeat === 'biweekly' ? 'weekly' : repeat
+  const isWeekly = repeat in WEEKLY_INTERVALS
   return {
     title: form.title.trim(),
     startDate: form.startDate,
@@ -115,8 +125,8 @@ function buildPayload() {
     startTime: form.allDay ? null : form.startTime,
     memberIds: form.memberIds,
     tagIds: form.tagIds,
-    freq,
-    interval: repeat === 'biweekly' ? 2 : 1,
+    freq: isWeekly ? 'weekly' : repeat,
+    interval: isWeekly ? (WEEKLY_INTERVALS[repeat] ?? 1) : 1,
     endDate: repeat === 'none' ? null : form.endDate || null,
     note: form.note.trim() || null,
   }

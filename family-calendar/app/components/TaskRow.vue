@@ -7,7 +7,7 @@ const emit = defineEmits<{ toggle: []; more: [] }>()
 function repeatText(item: CalendarItem) {
   if (item.freq === 'none') return ''
   if (item.freq === 'daily') return '每天'
-  if (item.freq === 'weekly') return item.interval === 2 ? '每两周' : '每周'
+  if (item.freq === 'weekly') return item.interval === 3 ? '每三周' : item.interval === 2 ? '每两周' : '每周'
   if (item.freq === 'monthly') return '每月'
   return '每年'
 }
