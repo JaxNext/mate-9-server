@@ -1,7 +1,9 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { createError } from 'h3'
+import dayjs from 'dayjs'
 import type { MemberRow } from './members'
 import type { TagRow } from './tags'
+import { CALENDARS, nextLunarSolar, type CalendarKind } from './lunar'
 
 export const FREQS = ['none', 'daily', 'weekly', 'monthly', 'yearly'] as const
 export type Freq = (typeof FREQS)[number]
@@ -13,6 +15,9 @@ export interface EventInput {
   tagIds: number[]
   allDay: boolean
   startTime: string | null
+  calendar: CalendarKind
+  lunarMonth: number | null
+  lunarDay: number | null
   freq: Freq
   interval: number
   startDate: string
@@ -25,6 +30,9 @@ export interface EventRow {
   note: string | null
   all_day: number
   start_time: string | null
+  calendar: CalendarKind
+  lunar_month: number | null
+  lunar_day: number | null
   freq: Freq
   interval: number
   start_date: string
@@ -56,8 +64,11 @@ export function parseEventInput(raw: Record<string, unknown> | null | undefined,
   if (!title) fail('请填写事项标题')
   if (title.length > 60) fail('标题不能超过 60 个字')
 
-  const startDate = String(pick('startDate', base?.startDate ?? ''))
-  if (!isDate(startDate)) fail('请选择正确的日期')
+  const calendar = pick('calendar', base?.calendar ?? 'solar')
+  if (!CALENDARS.includes(calendar)) fail('不支持的历法')
+
+  let startDate = String(pick('startDate', base?.startDate ?? ''))
+  if (calendar === 'solar' && !isDate(startDate)) fail('请选择正确的日期')
 
   const freq = pick('freq', base?.freq ?? 'none')
   if (!FREQS.includes(freq)) fail('不支持的重复规则')
@@ -65,6 +76,20 @@ export function parseEventInput(raw: Record<string, unknown> | null | undefined,
   let interval = Number(pick('interval', base?.interval ?? 1))
   if (freq === 'none') interval = 1
   if (!Number.isInteger(interval) || interval < 1 || interval > 99) fail('重复间隔不正确')
+
+  let lunarMonth: number | null = null
+  let lunarDay: number | null = null
+  if (calendar === 'lunar') {
+    if (freq !== 'yearly') fail('农历日期只支持每年重复')
+    lunarMonth = Number(pick('lunarMonth', base?.lunarMonth ?? 0))
+    lunarDay = Number(pick('lunarDay', base?.lunarDay ?? 0))
+    if (!Number.isInteger(lunarMonth) || lunarMonth < 1 || lunarMonth > 12) fail('请选择农历月份')
+    if (!Number.isInteger(lunarDay) || lunarDay < 1 || lunarDay > 30) fail('请选择农历日期')
+    interval = 1
+    const unchanged =
+      base?.calendar === 'lunar' && base.lunarMonth === lunarMonth && base.lunarDay === lunarDay
+    startDate = unchanged ? base.startDate : nextLunarSolar(lunarMonth, lunarDay, dayjs().format('YYYY-MM-DD'))
+  }
 
   const rawMembers = pick<unknown>('memberIds', base?.memberIds ?? [])
   if (!Array.isArray(rawMembers)) fail('成员格式不正确')
@@ -99,7 +124,21 @@ export function parseEventInput(raw: Record<string, unknown> | null | undefined,
   const noteValue = pick('note', base?.note ?? null)
   const note = noteValue ? String(noteValue).trim().slice(0, 500) || null : null
 
-  return { title, note, memberIds, tagIds, allDay, startTime, freq, interval, startDate, endDate }
+  return {
+    title,
+    note,
+    memberIds,
+    tagIds,
+    allDay,
+    startTime,
+    calendar,
+    lunarMonth,
+    lunarDay,
+    freq,
+    interval,
+    startDate,
+    endDate,
+  }
 }
 
 export function assertMembers(db: DatabaseSync, memberIds: number[]) {
@@ -125,6 +164,9 @@ export function rowToInput(row: EventRow, memberIds: number[], tagIds: number[] 
     tagIds,
     allDay: !!row.all_day,
     startTime: row.start_time,
+    calendar: row.calendar,
+    lunarMonth: row.lunar_month,
+    lunarDay: row.lunar_day,
     freq: row.freq,
     interval: row.interval,
     startDate: row.start_date,
@@ -141,6 +183,9 @@ export function toEventDto(row: EventRow, members: MemberRow[], tags: TagRow[] =
     tags: tags.map((tag) => ({ id: tag.id, name: tag.name, color: tag.color })),
     allDay: !!row.all_day,
     startTime: row.start_time,
+    calendar: row.calendar,
+    lunarMonth: row.lunar_month,
+    lunarDay: row.lunar_day,
     freq: row.freq,
     interval: row.interval,
     startDate: row.start_date,

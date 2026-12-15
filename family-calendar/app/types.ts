@@ -14,6 +14,8 @@ export interface TagWithCount extends Tag {
   count: number
 }
 
+export type CalendarKind = 'solar' | 'lunar'
+
 export interface CalendarItem {
   eventId: number
   date: string
@@ -23,6 +25,9 @@ export interface CalendarItem {
   allDay: boolean
   startTime: string | null
   members: Member[]
+  calendar: CalendarKind
+  lunarMonth: number | null
+  lunarDay: number | null
   freq: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
   interval: number
   startDate: string
@@ -37,6 +42,9 @@ export interface EventDetail {
   tags: Tag[]
   allDay: boolean
   startTime: string | null
+  calendar: CalendarKind
+  lunarMonth: number | null
+  lunarDay: number | null
   freq: CalendarItem['freq']
   interval: number
   startDate: string
@@ -50,6 +58,9 @@ export interface EventListItem {
   startTime: string | null
   members: Member[]
   tags: Tag[]
+  calendar: CalendarKind
+  lunarMonth: number | null
+  lunarDay: number | null
   freq: CalendarItem['freq']
   interval: number
   startDate: string

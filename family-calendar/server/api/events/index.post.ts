@@ -13,14 +13,17 @@ export default defineEventHandler(async (event) => {
 
   const info = db
     .prepare(
-      `INSERT INTO event (title, note, all_day, start_time, freq, interval, start_date, end_date)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO event (title, note, all_day, start_time, calendar, lunar_month, lunar_day, freq, interval, start_date, end_date)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       input.title,
       input.note,
       input.allDay ? 1 : 0,
       input.startTime,
+      input.calendar,
+      input.lunarMonth,
+      input.lunarDay,
       input.freq,
       input.interval,
       input.startDate,

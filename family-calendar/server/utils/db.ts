@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS event (
   note TEXT,
   all_day INTEGER NOT NULL DEFAULT 1,
   start_time TEXT,
+  calendar TEXT NOT NULL DEFAULT 'solar',
+  lunar_month INTEGER,
+  lunar_day INTEGER,
   freq TEXT NOT NULL DEFAULT 'none',
   interval INTEGER NOT NULL DEFAULT 1,
   start_date TEXT NOT NULL,
@@ -95,6 +98,21 @@ function migrate(db: DatabaseSync) {
   // v2 只新增 tag / event_tag 两张表（由 SCHEMA 的 IF NOT EXISTS 建好），这里补唯一索引。
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_tag_name ON tag(name COLLATE NOCASE)')
   if (version < 2) db.exec('PRAGMA user_version = 2')
+
+  // v3：生日支持农历，只对「每年」重复生效。
+  if (version < 3) {
+    const columns = db.prepare('PRAGMA table_info(event)').all() as Array<{ name: string }>
+    if (!columns.some((column) => column.name === 'calendar')) {
+      db.exec("ALTER TABLE event ADD COLUMN calendar TEXT NOT NULL DEFAULT 'solar'")
+    }
+    if (!columns.some((column) => column.name === 'lunar_month')) {
+      db.exec('ALTER TABLE event ADD COLUMN lunar_month INTEGER')
+    }
+    if (!columns.some((column) => column.name === 'lunar_day')) {
+      db.exec('ALTER TABLE event ADD COLUMN lunar_day INTEGER')
+    }
+    db.exec('PRAGMA user_version = 3')
+  }
 }
 
 export function useDb(): DatabaseSync {

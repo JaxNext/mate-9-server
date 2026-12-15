@@ -32,14 +32,17 @@ export default defineEventHandler(async (event) => {
 
   db.prepare(
     `UPDATE event
-     SET title = ?, note = ?, all_day = ?, start_time = ?, freq = ?, interval = ?,
-         start_date = ?, end_date = ?, updated_at = datetime('now')
+     SET title = ?, note = ?, all_day = ?, start_time = ?, calendar = ?, lunar_month = ?, lunar_day = ?,
+         freq = ?, interval = ?, start_date = ?, end_date = ?, updated_at = datetime('now')
      WHERE id = ?`,
   ).run(
     input.title,
     input.note,
     input.allDay ? 1 : 0,
     input.startTime,
+    input.calendar,
+    input.lunarMonth,
+    input.lunarDay,
     input.freq,
     input.interval,
     input.startDate,

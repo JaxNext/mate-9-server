@@ -1,4 +1,5 @@
 import type { EventRow, Freq } from './event-input'
+import { lunarToSolar, solarToLunar } from './lunar'
 
 const DAY = 86400000
 const MAX_ITEMS = 400
@@ -25,7 +26,10 @@ const addMonths = (y: number, m: number, months: number) => {
  * 全部用 UTC 计算，避免本地时区/夏令时偏移；monthly/yearly 遇到小月自动退到月末。
  */
 export function expandOccurrences(
-  event: Pick<EventRow, 'freq' | 'interval' | 'start_date' | 'end_date'>,
+  event: Pick<
+    EventRow,
+    'freq' | 'interval' | 'start_date' | 'end_date' | 'calendar' | 'lunar_month' | 'lunar_day'
+  >,
   from: string,
   to: string,
 ): string[] {
@@ -61,6 +65,22 @@ export function expandOccurrences(
   const endDate = event.end_date ? splitDate(event.end_date) : null
   const lastMonthIndex = endDate ? endDate.y * 12 + endDate.m - 1 : Infinity
   const fromDate = splitDate(from)
+
+  // 农历「每年」：按农历年逐年换算成公历日期，闰月按普通月份处理，小月三十回退到廿九。
+  if (freq === 'yearly' && event.calendar === 'lunar' && event.lunar_month && event.lunar_day) {
+    const startLunarYear = solarToLunar(event.start_date).year
+    const lastLunarYear = Math.max(solarToLunar(to).year, solarToLunar(from).year)
+    for (let k = 0; k < MAX_ITEMS; k += 1) {
+      const lunarYear = startLunarYear + k * interval
+      if (lunarYear > lastLunarYear + 1) break
+      const date = lunarToSolar(lunarYear, event.lunar_month, event.lunar_day)
+      const ts = tsOf(date)
+      if (event.end_date && date > event.end_date) break
+      if (ts > limitTs) break
+      if (ts >= startTs && ts >= fromTs) result.push(date)
+    }
+    return result
+  }
 
   if (freq === 'monthly') {
     const offset = (fromDate.y - start.y) * 12 + (fromDate.m - start.m)

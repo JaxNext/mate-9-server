@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "dayjs": "^1.11.23",
+    "lunar-typescript": "^1.8.8",
     "nuxt": "^4.6.4",
     "vue": "^3.5.0",
     "vue-router": "^4.5.0"

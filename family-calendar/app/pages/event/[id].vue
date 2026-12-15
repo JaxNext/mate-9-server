@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import type { EventDetail, Member, Tag } from '~/types'
+import type { CalendarKind, EventDetail, Member, Tag } from '~/types'
 
 const REPEAT_OPTIONS = [
   { value: 'none', label: '不重复' },
@@ -38,6 +38,9 @@ const form = reactive({
   startTime: '09:00',
   memberIds: identityId.value ? [identityId.value] : ([] as number[]),
   tagIds: [] as number[],
+  calendar: 'solar' as CalendarKind,
+  lunarMonth: 1,
+  lunarDay: 1,
   repeat: 'none',
   endDate: '',
   note: '',
@@ -66,6 +69,9 @@ onMounted(async () => {
     form.startTime = detail.startTime ?? '09:00'
     form.memberIds = detail.members.map((member) => member.id)
     form.tagIds = detail.tags.map((tag) => tag.id)
+    form.calendar = detail.calendar
+    form.lunarMonth = detail.lunarMonth ?? 1
+    form.lunarDay = detail.lunarDay ?? 1
     form.repeat =
       detail.freq === 'weekly'
         ? detail.interval === 3
@@ -115,9 +121,17 @@ async function createTag() {
   }
 }
 
+function setCalendar(value: CalendarKind) {
+  form.calendar = value
+  if (value === 'lunar') {
+    form.repeat = 'yearly'
+    form.endDate = ''
+  }
+}
+
 function buildPayload() {
-  const repeat = form.repeat
-  const isWeekly = repeat in WEEKLY_INTERVALS
+  const isLunar = form.calendar === 'lunar'
+  const isWeekly = !isLunar && form.repeat in WEEKLY_INTERVALS
   return {
     title: form.title.trim(),
     startDate: form.startDate,
@@ -125,9 +139,12 @@ function buildPayload() {
     startTime: form.allDay ? null : form.startTime,
     memberIds: form.memberIds,
     tagIds: form.tagIds,
-    freq: isWeekly ? 'weekly' : repeat,
-    interval: isWeekly ? (WEEKLY_INTERVALS[repeat] ?? 1) : 1,
-    endDate: repeat === 'none' ? null : form.endDate || null,
+    calendar: form.calendar,
+    lunarMonth: isLunar ? form.lunarMonth : null,
+    lunarDay: isLunar ? form.lunarDay : null,
+    freq: isLunar ? 'yearly' : isWeekly ? 'weekly' : form.repeat,
+    interval: isWeekly ? (WEEKLY_INTERVALS[form.repeat] ?? 1) : 1,
+    endDate: isLunar || form.repeat === 'none' ? null : form.endDate || null,
     note: form.note.trim() || null,
   }
 }
@@ -204,7 +221,54 @@ function goBack() {
           />
         </label>
 
-        <label class="flex items-center justify-between p-4">
+        <div class="p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-slate-600">历法</span>
+            <div class="flex rounded-full bg-slate-100 p-0.5">
+              <button
+                type="button"
+                class="rounded-full px-3 py-1 text-xs font-medium transition"
+                :class="form.calendar === 'solar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'"
+                @click="setCalendar('solar')"
+              >
+                公历
+              </button>
+              <button
+                type="button"
+                class="rounded-full px-3 py-1 text-xs font-medium transition"
+                :class="form.calendar === 'lunar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'"
+                @click="setCalendar('lunar')"
+              >
+                农历
+              </button>
+            </div>
+          </div>
+          <template v-if="form.calendar === 'lunar'">
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <label class="rounded-xl bg-slate-50 px-3 py-2">
+                <span class="text-[11px] text-slate-400">农历月</span>
+                <select v-model.number="form.lunarMonth" class="mt-0.5 w-full bg-transparent text-base outline-none">
+                  <option v-for="(name, index) in LUNAR_MONTHS" :key="name" :value="index + 1">
+                    {{ name }}
+                  </option>
+                </select>
+              </label>
+              <label class="rounded-xl bg-slate-50 px-3 py-2">
+                <span class="text-[11px] text-slate-400">农历日</span>
+                <select v-model.number="form.lunarDay" class="mt-0.5 w-full bg-transparent text-base outline-none">
+                  <option v-for="(name, index) in LUNAR_DAYS" :key="name" :value="index + 1">
+                    {{ name }}
+                  </option>
+                </select>
+              </label>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-400">
+              {{ lunarText(form.lunarMonth, form.lunarDay) }} · 每年自动换算成对应公历日期
+            </p>
+          </template>
+        </div>
+
+        <label v-if="form.calendar === 'solar'" class="flex items-center justify-between p-4">
           <span class="text-sm text-slate-600">日期</span>
           <input v-model="form.startDate" type="date" class="bg-transparent text-right text-base outline-none" />
         </label>
@@ -295,7 +359,7 @@ function goBack() {
           </div>
         </div>
 
-        <label class="flex items-center justify-between p-4">
+        <label v-if="form.calendar === 'solar'" class="flex items-center justify-between p-4">
           <span class="text-sm text-slate-600">重复</span>
           <select v-model="form.repeat" class="bg-transparent text-right text-base outline-none">
             <option v-for="option in REPEAT_OPTIONS" :key="option.value" :value="option.value">
@@ -303,8 +367,15 @@ function goBack() {
             </option>
           </select>
         </label>
+        <div v-else class="flex items-center justify-between p-4">
+          <span class="text-sm text-slate-600">重复</span>
+          <span class="text-sm text-slate-500">每年（农历）</span>
+        </div>
 
-        <label v-if="form.repeat !== 'none'" class="flex items-center justify-between p-4">
+        <label
+          v-if="form.calendar === 'solar' && form.repeat !== 'none'"
+          class="flex items-center justify-between p-4"
+        >
           <span class="text-sm text-slate-600">重复结束</span>
           <input
             v-model="form.endDate"
