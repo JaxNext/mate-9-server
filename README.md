@@ -83,11 +83,11 @@ ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_mate9 -C "mac-to-mate9" -N ""
 
 2. 把公钥装到手机（只需输一次密码，用户名换成 `whoami` 的结果）
 ```bash
-ssh-copy-id -i ~/.ssh/id_ed25519_mate9.pub -p 8022 u0_a26@192.168.31.234
+ssh-copy-id -i ~/.ssh/id_ed25519_mate9.pub -p 8022 u0_a26@192.168.123.33
 ```
 > 看到 `Number of key(s) added: 1` 即成功。没有 `ssh-copy-id` 时用：
 ```bash
-ssh -p 8022 u0_a26@192.168.31.234 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys" < ~/.ssh/id_ed25519_mate9.pub
+ssh -p 8022 u0_a26@192.168.123.33 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys" < ~/.ssh/id_ed25519_mate9.pub
 ```
 
 3. 追加 SSH 别名，之后直接 `ssh mate9`
@@ -95,7 +95,7 @@ ssh -p 8022 u0_a26@192.168.31.234 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >>
 cat >> ~/.ssh/config <<'EOF'
 
 Host mate9
-    HostName 192.168.31.234
+    HostName 192.168.123.33
     Port 8022
     User u0_a26
     IdentityFile ~/.ssh/id_ed25519_mate9

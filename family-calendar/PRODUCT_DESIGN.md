@@ -2,7 +2,7 @@
 
 > 部署目标：华为 Mate9（Termux）家庭服务器
 > 定位：局域网内家庭共用的日历与待办，覆盖一次性事项与周期性家务
-> 状态：M1–M5 已实现，构建与接口/页面验证通过，待部署到 mate9:8081
+> 状态：M1–M5 已实现并部署到 mate9:8081（2026-12-15 迁移到新网络后重新部署）
 
 ## 1. 目标与边界
 
@@ -209,7 +209,7 @@
 | 数据库 | SQLite，Node 内置 `node:sqlite` | 零原生依赖，单文件易备份 |
 | 日期/重复 | dayjs + 自研展开 | 纯 JS，Termux 兼容，月末回退可控 |
 | 进程 | pm2（`--max-memory-restart 300M`） | 与现有服务同一套运维 |
-| 访问 | 直接访问 `http://192.168.31.234:8081` | 不引入 HTTPS、不经过 Caddy |
+| 访问 | 直接访问 `http://192.168.123.33:8081` | 不引入 HTTPS、不经过 Caddy |
 
 **部署方式**：Mac 上 `nuxt build`（preset `node-server`）→ `rsync .output/` 到 `~/family-calendar` → pm2 启动 `.output/server/index.mjs`。手机上不运行构建。`backup.mjs` 随发布上传，由 pm2 cron 每日执行。
 

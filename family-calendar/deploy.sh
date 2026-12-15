@@ -36,4 +36,4 @@ ssh "$HOST" "cd ~/$REMOTE_DIR && \
     pm2 start backup.mjs --name family-backup --cron '30 3 * * *' --no-autorestart >/dev/null; \
   fi && pm2 save >/dev/null"
 
-echo "==> 完成，访问 http://192.168.31.234:${PORT}（数据文件 ~/$REMOTE_DIR/data/family.db，备份在 ~/backup/）"
+echo "==> 完成，访问 http://192.168.123.33:${PORT}（数据文件 ~/$REMOTE_DIR/data/family.db，备份在 ~/backup/）"

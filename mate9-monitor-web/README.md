@@ -9,7 +9,7 @@ pnpm install
 pnpm dev
 ```
 
-`/api` 默认代理到 `http://192.168.31.234:3100`（见 [vite.config.ts](./vite.config.ts)），需要指向别的地址时：
+`/api` 默认代理到 `http://192.168.123.33:3100`（见 [vite.config.ts](./vite.config.ts)），需要指向别的地址时：
 
 ```bash
 VITE_API_TARGET=http://127.0.0.1:3100 pnpm dev
