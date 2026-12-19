@@ -18,7 +18,7 @@ watch(
 
 <template>
   <nav
-    class="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    class="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md border-t border-outline-variant/80 bg-surface-container-low/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
   >
     <div class="grid grid-cols-4">
       <NuxtLink
@@ -26,7 +26,7 @@ watch(
         :key="tab.path"
         :to="tab.path"
         class="relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium"
-        :class="route.path === tab.path ? 'text-indigo-600' : 'text-slate-400'"
+        :class="route.path === tab.path ? 'text-primary' : 'text-on-surface-variant'"
       >
         <svg
           v-if="tab.path === '/'"
@@ -91,7 +91,7 @@ watch(
         <span>{{ tab.label }}</span>
         <span
           v-if="tab.path === '/' && pending"
-          class="absolute top-1 left-[calc(50%+5px)] min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[10px] leading-4 font-medium text-white"
+          class="absolute top-1 left-[calc(50%+5px)] min-w-[16px] rounded-full bg-error px-1 text-center text-[10px] leading-4 font-medium text-white"
         >
           {{ pending > 99 ? '99+' : pending }}
         </span>

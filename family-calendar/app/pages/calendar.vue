@@ -204,12 +204,12 @@ function chipStyle(item: CalendarItem) {
   <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-4 pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))]">
     <header class="flex items-start justify-between gap-3">
       <div>
-        <p class="text-[11px] font-medium tracking-[0.2em] text-slate-400">日历</p>
-        <h1 class="mt-1 text-2xl font-semibold text-slate-900">{{ monthStart.format('YYYY年M月') }}</h1>
+        <p class="text-[11px] font-medium tracking-[0.2em] text-on-surface-variant">日历</p>
+        <h1 class="mt-1 text-2xl font-semibold text-on-surface">{{ monthStart.format('YYYY年M月') }}</h1>
       </div>
       <button
         type="button"
-        class="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-2xl font-light text-white shadow-lg shadow-indigo-600/25 transition active:scale-95"
+        class="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-2xl font-light text-on-primary shadow-lg shadow-md transition active:scale-95"
         aria-label="新建事项"
         @click="createItem"
       >
@@ -217,11 +217,11 @@ function chipStyle(item: CalendarItem) {
       </button>
     </header>
 
-    <div v-if="memberId" class="mt-3 flex rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-900/5">
+    <div v-if="memberId" class="mt-3 flex rounded-full bg-surface-container-low p-1 shadow-sm ring-1 ring-outline-variant">
       <button
         type="button"
         class="flex-1 rounded-full py-1.5 text-xs font-medium transition"
-        :class="filter === 'all' ? 'bg-indigo-600 text-white' : 'text-slate-500'"
+        :class="filter === 'all' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'"
         @click="setFilter('all')"
       >
         全部
@@ -229,18 +229,18 @@ function chipStyle(item: CalendarItem) {
       <button
         type="button"
         class="flex-1 rounded-full py-1.5 text-xs font-medium transition"
-        :class="filter === 'mine' ? 'bg-indigo-600 text-white' : 'text-slate-500'"
+        :class="filter === 'mine' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'"
         @click="setFilter('mine')"
       >
         我的
       </button>
     </div>
 
-    <section class="mt-3 rounded-3xl bg-white p-2.5 shadow-sm ring-1 ring-slate-900/5">
+    <section class="mt-3 rounded-3xl bg-surface-container-low p-2.5 shadow-sm ring-1 ring-outline-variant">
       <div class="flex items-center justify-between px-1 pb-1">
         <button
           type="button"
-          class="flex h-8 w-8 items-center justify-center rounded-full text-xl text-slate-400 active:bg-slate-100"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-xl text-on-surface-variant active:bg-surface-container-high"
           aria-label="上个月"
           @click="shiftMonth(-1)"
         >
@@ -248,14 +248,14 @@ function chipStyle(item: CalendarItem) {
         </button>
         <button
           type="button"
-          class="rounded-full px-3 py-1 text-xs font-medium text-indigo-600 active:bg-indigo-50"
+          class="rounded-full px-3 py-1 text-xs font-medium text-primary active:bg-primary-container"
           @click="goToday"
         >
           回到今天
         </button>
         <button
           type="button"
-          class="flex h-8 w-8 items-center justify-center rounded-full text-xl text-slate-400 active:bg-slate-100"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-xl text-on-surface-variant active:bg-surface-container-high"
           aria-label="下个月"
           @click="shiftMonth(1)"
         >
@@ -264,7 +264,7 @@ function chipStyle(item: CalendarItem) {
       </div>
 
       <div class="grid grid-cols-7">
-        <p v-for="weekday in WEEKDAYS" :key="weekday" class="py-1 text-center text-[11px] text-slate-400">
+        <p v-for="weekday in WEEKDAYS" :key="weekday" class="py-1 text-center text-[11px] text-on-surface-variant">
           {{ weekday }}
         </p>
       </div>
@@ -276,7 +276,7 @@ function chipStyle(item: CalendarItem) {
           type="button"
           class="relative flex h-[68px] flex-col items-center rounded-xl pt-1 transition"
           :class="[
-            cell.isSelected ? 'bg-indigo-50 ring-2 ring-indigo-500' : 'active:bg-slate-50',
+            cell.isSelected ? 'bg-primary-container ring-2 ring-primary' : 'active:bg-surface-container',
             cell.inMonth ? '' : 'opacity-40',
           ]"
           @click="selectDate(cell.date)"
@@ -284,11 +284,11 @@ function chipStyle(item: CalendarItem) {
           <span
             v-if="cell.items.length"
             class="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full"
-            :class="cell.pending ? 'bg-indigo-500' : 'border border-slate-300 bg-white'"
+            :class="cell.pending ? 'bg-primary' : 'border border-outline bg-surface-container-low'"
           ></span>
           <span
             class="text-[13px] leading-5"
-            :class="cell.isToday ? 'font-bold text-indigo-600' : 'text-slate-700'"
+            :class="cell.isToday ? 'font-bold text-primary' : 'text-on-surface'"
           >
             {{ cell.day }}
           </span>
@@ -301,7 +301,7 @@ function chipStyle(item: CalendarItem) {
             >
               {{ item.title }}
             </span>
-            <span v-if="cell.items.length > 2" class="pl-1 text-left text-[9px] leading-[12px] text-slate-400">
+            <span v-if="cell.items.length > 2" class="pl-1 text-left text-[9px] leading-[12px] text-on-surface-variant">
               +{{ cell.items.length - 2 }}
             </span>
           </span>
@@ -312,38 +312,38 @@ function chipStyle(item: CalendarItem) {
     <section class="mt-6">
       <div class="flex items-baseline justify-between px-1">
         <div class="flex items-baseline gap-2">
-          <h2 class="text-lg font-semibold text-slate-900">{{ dayjs(selected).format('M月D日') }}</h2>
-          <span class="text-xs text-slate-400">{{ weekdayLabel }}</span>
+          <h2 class="text-lg font-semibold text-on-surface">{{ dayjs(selected).format('M月D日') }}</h2>
+          <span class="text-xs text-on-surface-variant">{{ weekdayLabel }}</span>
           <span
             v-if="selected === today"
-            class="rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-medium text-white"
+            class="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-on-primary"
           >
             今天
           </span>
         </div>
         <span class="flex items-center gap-2">
-          <span v-if="dayPending" class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-500">
+          <span v-if="dayPending" class="rounded-full bg-error-container px-2 py-0.5 text-[11px] font-medium text-error">
             未完成 {{ dayPending }}
           </span>
-          <span class="text-xs text-slate-400">{{ dayItems.length ? `${dayItems.length} 项` : '' }}</span>
+          <span class="text-xs text-on-surface-variant">{{ dayItems.length ? `${dayItems.length} 项` : '' }}</span>
         </span>
       </div>
 
-      <div v-if="loadError" class="mt-3 rounded-2xl bg-rose-50 p-3 text-sm text-rose-600">
+      <div v-if="loadError" class="mt-3 rounded-2xl bg-error-container p-3 text-sm text-on-error-container">
         <p>{{ loadError }}</p>
-        <button type="button" class="mt-1.5 text-xs font-medium text-rose-600 underline" @click="load">重试</button>
+        <button type="button" class="mt-1.5 text-xs font-medium text-on-error-container underline" @click="load">重试</button>
       </div>
 
       <div v-else-if="loading" class="mt-3 space-y-2">
-        <div v-for="index in 2" :key="index" class="h-[68px] animate-pulse rounded-2xl bg-white/70"></div>
+        <div v-for="index in 2" :key="index" class="h-[68px] animate-pulse rounded-2xl bg-surface-container-low/70"></div>
       </div>
 
       <div
         v-else-if="!dayItems.length"
-        class="mt-3 rounded-2xl border border-dashed border-slate-200 px-4 py-7 text-center"
+        class="mt-3 rounded-2xl border border-dashed border-outline-variant px-4 py-7 text-center"
       >
-        <p class="text-sm text-slate-400">{{ items.length ? '这一天没有安排' : '这个月还没有安排' }}</p>
-        <button type="button" class="mt-2 text-sm font-medium text-indigo-600" @click="createItem">
+        <p class="text-sm text-on-surface-variant">{{ items.length ? '这一天没有安排' : '这个月还没有安排' }}</p>
+        <button type="button" class="mt-2 text-sm font-medium text-primary" @click="createItem">
           添加一个事项
         </button>
       </div>
@@ -378,7 +378,7 @@ function chipStyle(item: CalendarItem) {
     <Transition name="fade">
       <p
         v-if="notice"
-        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900/90 px-4 py-2 text-sm text-white"
+        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 rounded-full bg-inverse-surface/90 px-4 py-2 text-sm text-inverse-on-surface"
         role="status"
         aria-live="polite"
       >

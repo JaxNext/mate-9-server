@@ -21,16 +21,16 @@ function metaLine(item: CalendarItem) {
 </script>
 
 <template>
-  <li class="flex items-center gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5">
+  <li class="flex items-center gap-2 rounded-2xl bg-surface-container-low p-3 shadow-sm ring-1 ring-outline-variant">
     <button
       type="button"
       class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm transition active:scale-90"
       :class="[
         item.state === 'done'
-          ? 'border-indigo-600 bg-indigo-600 text-white'
+          ? 'border-primary bg-primary text-on-primary'
           : item.state === 'skipped'
-            ? 'border-slate-200 bg-slate-100 text-slate-400'
-            : 'border-slate-300 text-transparent',
+            ? 'border-outline-variant bg-surface-container-high text-on-surface-variant'
+            : 'border-outline text-transparent',
       ]"
       :aria-label="item.state === 'done' ? '撤销完成' : '标记完成'"
       @click="emit('toggle')"
@@ -42,20 +42,20 @@ function metaLine(item: CalendarItem) {
       <span class="flex items-center gap-2">
         <span
           class="min-w-0 flex-1 truncate text-base font-medium"
-          :class="item.state ? 'text-slate-400 line-through' : 'text-slate-900'"
+          :class="item.state ? 'text-on-surface-variant line-through' : 'text-on-surface'"
         >
           {{ item.title }}
         </span>
-        <span v-if="item.state === 'skipped'" class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-400">
+        <span v-if="item.state === 'skipped'" class="shrink-0 rounded bg-surface-container-high px-1.5 py-0.5 text-[10px] text-on-surface-variant">
           已跳过
         </span>
       </span>
-      <span class="mt-0.5 block truncate text-xs text-slate-400">{{ metaLine(item) }}</span>
+      <span class="mt-0.5 block truncate text-xs text-on-surface-variant">{{ metaLine(item) }}</span>
     </NuxtLink>
 
     <button
       type="button"
-      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 active:bg-slate-100"
+      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-on-surface-variant active:bg-surface-container-high"
       aria-label="更多操作"
       @click="emit('more')"
     >

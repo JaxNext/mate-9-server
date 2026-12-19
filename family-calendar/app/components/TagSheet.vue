@@ -75,39 +75,39 @@ async function remove() {
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-scrim/40"
       role="dialog"
       aria-modal="true"
       aria-label="编辑标签"
       @click.self="emit('close')"
       @keydown.esc="emit('close')"
     >
-      <div class="w-full max-w-md rounded-t-3xl bg-white px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-        <div class="mx-auto h-1 w-10 rounded-full bg-slate-200"></div>
+      <div class="w-full max-w-md rounded-t-3xl bg-surface-container-low px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div class="mx-auto h-1 w-10 rounded-full bg-surface-container-highest"></div>
 
-        <p class="pt-3 text-center text-base font-medium text-slate-900">{{ isNew ? '新建标签' : '编辑标签' }}</p>
+        <p class="pt-3 text-center text-base font-medium text-on-surface">{{ isNew ? '新建标签' : '编辑标签' }}</p>
 
-        <label class="mt-4 block rounded-2xl bg-slate-50 px-4 py-2.5">
-          <span class="text-[11px] text-slate-400">标签名</span>
+        <label class="mt-4 block rounded-2xl bg-surface-container px-4 py-2.5">
+          <span class="text-[11px] text-on-surface-variant">标签名</span>
           <input
             v-model="name"
             maxlength="12"
             placeholder="例如：家务"
             autofocus
-            class="mt-0.5 w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-300"
+            class="mt-0.5 w-full bg-transparent text-base text-on-surface outline-none placeholder:text-outline-variant"
             @keyup.enter="save"
           />
         </label>
 
         <div class="mt-3 px-1">
-          <p class="text-[11px] text-slate-400">颜色</p>
+          <p class="text-[11px] text-on-surface-variant">颜色</p>
           <div class="mt-2 flex items-center justify-between">
             <button
               v-for="swatch in TAG_PALETTE"
               :key="swatch"
               type="button"
               class="h-8 w-8 rounded-full transition active:scale-90"
-              :class="color === swatch ? 'ring-2 ring-slate-900 ring-offset-2' : ''"
+              :class="color === swatch ? 'ring-2 ring-outline ring-offset-2' : ''"
               :style="{ backgroundColor: swatch }"
               :aria-label="`选择颜色 ${swatch}`"
               @click="color = swatch"
@@ -115,12 +115,12 @@ async function remove() {
           </div>
         </div>
 
-        <p v-if="error" class="mt-2 px-1 text-xs text-rose-500">{{ error }}</p>
+        <p v-if="error" class="mt-2 px-1 text-xs text-error">{{ error }}</p>
 
         <button
           type="button"
           :disabled="saving || (!isNew && name.trim() === tag?.name && color === tag?.color)"
-          class="mt-4 w-full rounded-2xl bg-indigo-600 py-3 text-base font-medium text-white active:scale-[0.99] disabled:opacity-40"
+          class="mt-4 w-full rounded-2xl bg-primary py-3 text-base font-medium text-on-primary active:scale-[0.99] disabled:opacity-40"
           @click="save"
         >
           {{ saving ? '保存中…' : '保存' }}
@@ -129,14 +129,14 @@ async function remove() {
           v-if="!isNew"
           type="button"
           :disabled="saving"
-          class="mt-1 w-full rounded-2xl py-3 text-sm font-medium text-rose-500 active:bg-rose-50 disabled:opacity-40"
+          class="mt-1 w-full rounded-2xl py-3 text-sm font-medium text-error active:bg-error-container disabled:opacity-40"
           @click="remove"
         >
           删除标签
         </button>
         <button
           type="button"
-          class="w-full rounded-2xl py-2.5 text-sm text-slate-400 active:bg-slate-50"
+          class="w-full rounded-2xl py-2.5 text-sm text-on-surface-variant active:bg-surface-container"
           @click="emit('close')"
         >
           取消

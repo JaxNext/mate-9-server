@@ -160,9 +160,9 @@ function metaLine(item: EventListItem) {
 }
 
 function dotClass(item: EventListItem) {
-  if (!item.nextDate) return 'bg-slate-300'
-  if (item.overdue) return 'bg-rose-500'
-  return 'bg-indigo-500'
+  if (!item.nextDate) return 'bg-outline-variant'
+  if (item.overdue) return 'bg-error'
+  return 'bg-primary'
 }
 
 function tagChipStyle(tag: { color: string }) {
@@ -178,12 +178,12 @@ function openItem(item: EventListItem) {
   <div class="mx-auto flex min-h-screen w-full max-w-md flex-col px-4 pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))]">
     <header class="flex items-start justify-between gap-3">
       <div>
-        <p class="text-[11px] font-medium tracking-[0.2em] text-slate-400">列表</p>
-        <h1 class="mt-1 text-2xl font-semibold text-slate-900">全部事项</h1>
+        <p class="text-[11px] font-medium tracking-[0.2em] text-on-surface-variant">列表</p>
+        <h1 class="mt-1 text-2xl font-semibold text-on-surface">全部事项</h1>
       </div>
       <button
         type="button"
-        class="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-2xl font-light text-white shadow-lg shadow-indigo-600/25 transition active:scale-95"
+        class="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-2xl font-light text-on-primary shadow-lg shadow-md transition active:scale-95"
         aria-label="新建事项"
         @click="createItem"
       >
@@ -191,11 +191,11 @@ function openItem(item: EventListItem) {
       </button>
     </header>
 
-    <div v-if="memberId" class="mt-3 flex rounded-full bg-white p-1 shadow-sm ring-1 ring-slate-900/5">
+    <div v-if="memberId" class="mt-3 flex rounded-full bg-surface-container-low p-1 shadow-sm ring-1 ring-outline-variant">
       <button
         type="button"
         class="flex-1 rounded-full py-1.5 text-xs font-medium transition"
-        :class="filter === 'all' ? 'bg-indigo-600 text-white' : 'text-slate-500'"
+        :class="filter === 'all' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'"
         @click="setFilter('all')"
       >
         全部
@@ -203,7 +203,7 @@ function openItem(item: EventListItem) {
       <button
         type="button"
         class="flex-1 rounded-full py-1.5 text-xs font-medium transition"
-        :class="filter === 'mine' ? 'bg-indigo-600 text-white' : 'text-slate-500'"
+        :class="filter === 'mine' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'"
         @click="setFilter('mine')"
       >
         我的
@@ -214,7 +214,7 @@ function openItem(item: EventListItem) {
       <button
         type="button"
         class="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition"
-        :class="selectedTag === null ? 'bg-slate-900 text-white' : 'bg-white text-slate-500 ring-1 ring-slate-900/5'"
+        :class="selectedTag === null ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant ring-1 ring-outline-variant'"
         @click="selectedTag = null"
       >
         全部
@@ -224,43 +224,43 @@ function openItem(item: EventListItem) {
         :key="tag.id"
         type="button"
         class="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition"
-        :class="selectedTag === tag.id ? 'text-white' : 'bg-white text-slate-600 ring-1 ring-slate-900/5'"
+        :class="selectedTag === tag.id ? 'text-white' : 'bg-surface-container-low text-on-surface-variant ring-1 ring-outline-variant'"
         :style="selectedTag === tag.id ? { backgroundColor: tag.color } : {}"
         @click="selectedTag = tag.id"
       >
         <span
           class="h-1.5 w-1.5 rounded-full"
-          :class="selectedTag === tag.id ? 'bg-white/80' : ''"
+          :class="selectedTag === tag.id ? 'bg-surface-container-low/80' : ''"
           :style="selectedTag === tag.id ? {} : { backgroundColor: tag.color }"
         ></span>
         {{ tag.name }}
-        <span :class="selectedTag === tag.id ? 'text-white/70' : 'text-slate-400'">{{ tag.count }}</span>
+        <span :class="selectedTag === tag.id ? 'text-white/70' : 'text-on-surface-variant'">{{ tag.count }}</span>
       </button>
     </div>
 
-    <div v-if="loadError" class="mt-4 rounded-2xl bg-rose-50 p-3 text-sm text-rose-600">
+    <div v-if="loadError" class="mt-4 rounded-2xl bg-error-container p-3 text-sm text-on-error-container">
       <p>{{ loadError }}</p>
-      <button type="button" class="mt-1.5 text-xs font-medium text-rose-600 underline" @click="load">重试</button>
+      <button type="button" class="mt-1.5 text-xs font-medium text-on-error-container underline" @click="load">重试</button>
     </div>
 
     <div v-else-if="loading" class="mt-4 space-y-2">
-      <div v-for="index in 3" :key="index" class="h-[72px] animate-pulse rounded-2xl bg-white/70"></div>
+      <div v-for="index in 3" :key="index" class="h-[72px] animate-pulse rounded-2xl bg-surface-container-low/70"></div>
     </div>
 
     <div
       v-else-if="!items.length"
-      class="mt-4 rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center"
+      class="mt-4 rounded-2xl border border-dashed border-outline-variant px-4 py-10 text-center"
     >
-      <p class="text-sm text-slate-400">{{ selectedTag ? '这个标签下还没有事项' : '还没有事项' }}</p>
+      <p class="text-sm text-on-surface-variant">{{ selectedTag ? '这个标签下还没有事项' : '还没有事项' }}</p>
       <button
         v-if="selectedTag"
         type="button"
-        class="mt-2 text-sm font-medium text-indigo-600"
+        class="mt-2 text-sm font-medium text-primary"
         @click="selectedTag = null"
       >
         看看全部事项
       </button>
-      <button v-else type="button" class="mt-2 text-sm font-medium text-indigo-600" @click="createItem">
+      <button v-else type="button" class="mt-2 text-sm font-medium text-primary" @click="createItem">
         新建第一个
       </button>
     </div>
@@ -270,18 +270,18 @@ function openItem(item: EventListItem) {
         <div class="flex items-center gap-2 px-1">
           <h2
             class="text-xs font-medium"
-            :class="group.key === 'overdue' ? 'text-rose-500' : 'text-slate-400'"
+            :class="group.key === 'overdue' ? 'text-error' : 'text-on-surface-variant'"
           >
             {{ group.label }}
           </h2>
-          <span class="text-[11px] text-slate-300">{{ group.items.length }}</span>
+          <span class="text-[11px] text-outline-variant">{{ group.items.length }}</span>
         </div>
 
         <ul class="mt-2 space-y-2">
           <li
             v-for="item in group.items"
             :key="item.id"
-            class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5 active:bg-slate-50"
+            class="flex items-center gap-3 rounded-2xl bg-surface-container-low p-3 shadow-sm ring-1 ring-outline-variant active:bg-surface-container"
             role="button"
             tabindex="0"
             @click="openItem(item)"
@@ -292,10 +292,10 @@ function openItem(item: EventListItem) {
               class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90"
               :class="
                 !item.nextDate
-                  ? 'border-slate-200 text-transparent'
+                  ? 'border-outline-variant text-transparent'
                   : item.overdue
-                    ? 'border-rose-300 text-transparent'
-                    : 'border-slate-300 text-transparent'
+                    ? 'border-outline text-transparent'
+                    : 'border-outline text-transparent'
               "
               :disabled="!item.nextDate || busyId === item.id"
               :aria-label="item.nextDate ? '完成下一次待办' : '没有待办'"
@@ -306,7 +306,7 @@ function openItem(item: EventListItem) {
 
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span class="min-w-0 truncate text-[15px] font-medium text-slate-900">{{ item.title }}</span>
+                <span class="min-w-0 truncate text-[15px] font-medium text-on-surface">{{ item.title }}</span>
                 <span
                   v-for="tag in item.tags.slice(0, 2)"
                   :key="tag.id"
@@ -315,11 +315,11 @@ function openItem(item: EventListItem) {
                 >
                   {{ tag.name }}
                 </span>
-                <span v-if="item.tags.length > 2" class="shrink-0 text-[10px] text-slate-400">
+                <span v-if="item.tags.length > 2" class="shrink-0 text-[10px] text-on-surface-variant">
                   +{{ item.tags.length - 2 }}
                 </span>
               </div>
-              <p class="mt-0.5 truncate text-xs text-slate-400">{{ metaLine(item) }}</p>
+              <p class="mt-0.5 truncate text-xs text-on-surface-variant">{{ metaLine(item) }}</p>
             </div>
 
             <span class="h-2 w-2 shrink-0 rounded-full" :class="dotClass(item)"></span>
@@ -339,7 +339,7 @@ function openItem(item: EventListItem) {
     <Transition name="fade">
       <p
         v-if="notice"
-        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900/90 px-4 py-2 text-sm text-white"
+        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 rounded-full bg-inverse-surface/90 px-4 py-2 text-sm text-inverse-on-surface"
         role="status"
         aria-live="polite"
       >

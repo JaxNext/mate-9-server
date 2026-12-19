@@ -198,37 +198,37 @@ function goBack() {
     <header class="flex items-center gap-3">
       <button
         type="button"
-        class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-slate-500 shadow-sm ring-1 ring-slate-900/5 active:scale-95"
+        class="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-low text-lg text-on-surface-variant shadow-sm ring-1 ring-outline-variant active:scale-95"
         aria-label="返回"
         @click="goBack"
       >
         ‹
       </button>
-      <h1 class="text-lg font-semibold text-slate-900">{{ isNew ? '新建事项' : '编辑事项' }}</h1>
+      <h1 class="text-lg font-semibold text-on-surface">{{ isNew ? '新建事项' : '编辑事项' }}</h1>
     </header>
 
-    <p v-if="loading" class="mt-6 text-sm text-slate-400">加载中…</p>
+    <p v-if="loading" class="mt-6 text-sm text-on-surface-variant">加载中…</p>
 
     <template v-else>
-      <div class="mt-5 divide-y divide-slate-100 rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5">
+      <div class="mt-5 divide-y divide-outline-variant rounded-2xl bg-surface-container-low shadow-sm ring-1 ring-outline-variant">
         <label class="block p-4">
-          <span class="text-[11px] text-slate-400">标题</span>
+          <span class="text-[11px] text-on-surface-variant">标题</span>
           <input
             v-model="form.title"
             maxlength="60"
             placeholder="例如：报修洗衣机"
-            class="mt-1 w-full bg-transparent text-base outline-none placeholder:text-slate-300"
+            class="mt-1 w-full bg-transparent text-base outline-none placeholder:text-outline-variant"
           />
         </label>
 
         <div class="p-4">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-slate-600">历法</span>
-            <div class="flex rounded-full bg-slate-100 p-0.5">
+            <span class="text-sm text-on-surface-variant">历法</span>
+            <div class="flex rounded-full bg-surface-container-high p-0.5">
               <button
                 type="button"
                 class="rounded-full px-3 py-1 text-xs font-medium transition"
-                :class="form.calendar === 'solar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'"
+                :class="form.calendar === 'solar' ? 'bg-surface-container-low text-on-surface shadow-sm' : 'text-on-surface-variant'"
                 @click="setCalendar('solar')"
               >
                 公历
@@ -236,7 +236,7 @@ function goBack() {
               <button
                 type="button"
                 class="rounded-full px-3 py-1 text-xs font-medium transition"
-                :class="form.calendar === 'lunar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'"
+                :class="form.calendar === 'lunar' ? 'bg-surface-container-low text-on-surface shadow-sm' : 'text-on-surface-variant'"
                 @click="setCalendar('lunar')"
               >
                 农历
@@ -245,16 +245,16 @@ function goBack() {
           </div>
           <template v-if="form.calendar === 'lunar'">
             <div class="mt-3 grid grid-cols-2 gap-2">
-              <label class="rounded-xl bg-slate-50 px-3 py-2">
-                <span class="text-[11px] text-slate-400">农历月</span>
+              <label class="rounded-xl bg-surface-container px-3 py-2">
+                <span class="text-[11px] text-on-surface-variant">农历月</span>
                 <select v-model.number="form.lunarMonth" class="mt-0.5 w-full bg-transparent text-base outline-none">
                   <option v-for="(name, index) in LUNAR_MONTHS" :key="name" :value="index + 1">
                     {{ name }}
                   </option>
                 </select>
               </label>
-              <label class="rounded-xl bg-slate-50 px-3 py-2">
-                <span class="text-[11px] text-slate-400">农历日</span>
+              <label class="rounded-xl bg-surface-container px-3 py-2">
+                <span class="text-[11px] text-on-surface-variant">农历日</span>
                 <select v-model.number="form.lunarDay" class="mt-0.5 w-full bg-transparent text-base outline-none">
                   <option v-for="(name, index) in LUNAR_DAYS" :key="name" :value="index + 1">
                     {{ name }}
@@ -262,49 +262,49 @@ function goBack() {
                 </select>
               </label>
             </div>
-            <p class="mt-2 text-[11px] text-slate-400">
+            <p class="mt-2 text-[11px] text-on-surface-variant">
               {{ lunarText(form.lunarMonth, form.lunarDay) }} · 每年自动换算成对应公历日期
             </p>
           </template>
         </div>
 
         <label v-if="form.calendar === 'solar'" class="flex items-center justify-between p-4">
-          <span class="text-sm text-slate-600">日期</span>
+          <span class="text-sm text-on-surface-variant">日期</span>
           <input v-model="form.startDate" type="date" class="bg-transparent text-right text-base outline-none" />
         </label>
 
         <div class="flex items-center justify-between p-4">
-          <span class="text-sm text-slate-600">全天</span>
+          <span class="text-sm text-on-surface-variant">全天</span>
           <button
             type="button"
             role="switch"
             :aria-checked="form.allDay"
             class="relative h-6 w-11 rounded-full transition-colors"
-            :class="form.allDay ? 'bg-indigo-600' : 'bg-slate-200'"
+            :class="form.allDay ? 'bg-primary' : 'bg-surface-container-highest'"
             @click="form.allDay = !form.allDay"
           >
             <span
-              class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all"
+              class="absolute top-0.5 h-5 w-5 rounded-full bg-surface-container-low shadow transition-all"
               :class="form.allDay ? 'left-[22px]' : 'left-0.5'"
             ></span>
           </button>
         </div>
 
         <label v-if="!form.allDay" class="flex items-center justify-between p-4">
-          <span class="text-sm text-slate-600">时间</span>
+          <span class="text-sm text-on-surface-variant">时间</span>
           <input v-model="form.startTime" type="time" class="bg-transparent text-right text-base outline-none" />
         </label>
 
         <div class="p-4">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-slate-600">成员</span>
-            <span class="text-[11px] text-slate-400">可多选，不选即全家共用</span>
+            <span class="text-sm text-on-surface-variant">成员</span>
+            <span class="text-[11px] text-on-surface-variant">可多选，不选即全家共用</span>
           </div>
           <div class="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               class="rounded-full px-3 py-1.5 text-xs font-medium transition"
-              :class="form.memberIds.length ? 'bg-slate-100 text-slate-500' : 'bg-indigo-600 text-white'"
+              :class="form.memberIds.length ? 'bg-surface-container-high text-on-surface-variant' : 'bg-primary text-on-primary'"
               @click="form.memberIds = []"
             >
               全家
@@ -314,7 +314,7 @@ function goBack() {
               :key="member.id"
               type="button"
               class="rounded-full px-3 py-1.5 text-xs font-medium transition"
-              :class="isMemberSelected(member.id) ? 'text-white' : 'bg-slate-100 text-slate-600'"
+              :class="isMemberSelected(member.id) ? 'text-white' : 'bg-surface-container-high text-on-surface-variant'"
               :style="isMemberSelected(member.id) ? { backgroundColor: member.color } : {}"
               @click="toggleMember(member.id)"
             >
@@ -325,8 +325,8 @@ function goBack() {
 
         <div class="p-4">
           <div class="flex items-center justify-between">
-            <span class="text-sm text-slate-600">标签</span>
-            <span class="text-[11px] text-slate-400">可多选，可新建</span>
+            <span class="text-sm text-on-surface-variant">标签</span>
+            <span class="text-[11px] text-on-surface-variant">可多选，可新建</span>
           </div>
           <div v-if="tags.length" class="mt-2 flex flex-wrap gap-2">
             <button
@@ -334,7 +334,7 @@ function goBack() {
               :key="tag.id"
               type="button"
               class="rounded-full px-3 py-1.5 text-xs font-medium transition"
-              :class="isTagSelected(tag.id) ? 'text-white' : 'bg-slate-100 text-slate-600'"
+              :class="isTagSelected(tag.id) ? 'text-white' : 'bg-surface-container-high text-on-surface-variant'"
               :style="isTagSelected(tag.id) ? { backgroundColor: tag.color } : {}"
               @click="toggleTag(tag.id)"
             >
@@ -346,12 +346,12 @@ function goBack() {
               v-model="newTagName"
               maxlength="12"
               placeholder="新建标签，如：家务"
-              class="min-w-0 flex-1 rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none placeholder:text-slate-300"
+              class="min-w-0 flex-1 rounded-xl bg-surface-container px-3 py-2 text-sm outline-none placeholder:text-outline-variant"
               @keyup.enter="createTag"
             />
             <button
               type="button"
-              class="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600 active:bg-slate-200"
+              class="shrink-0 rounded-xl bg-surface-container-high px-3 py-2 text-xs font-medium text-on-surface-variant active:bg-surface-container-highest"
               @click="createTag"
             >
               添加
@@ -360,7 +360,7 @@ function goBack() {
         </div>
 
         <label v-if="form.calendar === 'solar'" class="flex items-center justify-between p-4">
-          <span class="text-sm text-slate-600">重复</span>
+          <span class="text-sm text-on-surface-variant">重复</span>
           <select v-model="form.repeat" class="bg-transparent text-right text-base outline-none">
             <option v-for="option in REPEAT_OPTIONS" :key="option.value" :value="option.value">
               {{ option.label }}
@@ -368,15 +368,15 @@ function goBack() {
           </select>
         </label>
         <div v-else class="flex items-center justify-between p-4">
-          <span class="text-sm text-slate-600">重复</span>
-          <span class="text-sm text-slate-500">每年（农历）</span>
+          <span class="text-sm text-on-surface-variant">重复</span>
+          <span class="text-sm text-on-surface-variant">每年（农历）</span>
         </div>
 
         <label
           v-if="form.calendar === 'solar' && form.repeat !== 'none'"
           class="flex items-center justify-between p-4"
         >
-          <span class="text-sm text-slate-600">重复结束</span>
+          <span class="text-sm text-on-surface-variant">重复结束</span>
           <input
             v-model="form.endDate"
             type="date"
@@ -385,23 +385,23 @@ function goBack() {
         </label>
       </div>
 
-      <label class="mt-3 block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
-        <span class="text-[11px] text-slate-400">备注</span>
+      <label class="mt-3 block rounded-2xl bg-surface-container-low p-4 shadow-sm ring-1 ring-outline-variant">
+        <span class="text-[11px] text-on-surface-variant">备注</span>
         <textarea
           v-model="form.note"
           rows="3"
           maxlength="500"
           placeholder="补充说明（可选）"
-          class="mt-1 w-full resize-none bg-transparent text-base outline-none placeholder:text-slate-300"
+          class="mt-1 w-full resize-none bg-transparent text-base outline-none placeholder:text-outline-variant"
         ></textarea>
       </label>
 
-      <p v-if="error" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-600">{{ error }}</p>
+      <p v-if="error" class="mt-3 rounded-xl bg-error-container px-3 py-2 text-sm text-on-error-container">{{ error }}</p>
 
       <button
         type="button"
         :disabled="saving"
-        class="mt-5 w-full rounded-2xl bg-indigo-600 py-3.5 text-base font-medium text-white shadow-lg shadow-indigo-600/20 transition active:scale-[0.99] disabled:opacity-60"
+        class="mt-5 w-full rounded-2xl bg-primary py-3.5 text-base font-medium text-on-primary shadow-lg shadow-md transition active:scale-[0.99] disabled:opacity-60"
         @click="save"
       >
         {{ saving ? '保存中…' : '保存' }}
@@ -411,7 +411,7 @@ function goBack() {
         v-if="!isNew"
         type="button"
         :disabled="saving"
-        class="mt-3 w-full rounded-2xl py-3 text-sm font-medium text-rose-500 active:bg-rose-50 disabled:opacity-60"
+        class="mt-3 w-full rounded-2xl py-3 text-sm font-medium text-error active:bg-error-container disabled:opacity-60"
         @click="remove"
       >
         删除事项
