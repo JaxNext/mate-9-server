@@ -168,24 +168,28 @@
   --color-scrim: var(--md-sys-color-scrim);
 }
 
-html {
-  background: var(--md-sys-color-background);
-  -webkit-tap-highlight-color: transparent;
-}
+/* 必须放进 @layer base：未分层的规则会无条件覆盖 @layer utilities 里的工具类，
+ * 导致 text-on-primary 之类的语义色失效（按钮文字退回 body 前景色）。 */
+@layer base {
+  html {
+    background: var(--md-sys-color-background);
+    -webkit-tap-highlight-color: transparent;
+  }
 
-body {
-  margin: 0;
-  color: var(--md-sys-color-on-background);
-  font-family: var(--md-ref-typeface-plain);
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    margin: 0;
+    color: var(--md-sys-color-on-background);
+    font-family: var(--md-ref-typeface-plain);
+    -webkit-font-smoothing: antialiased;
+  }
 
-input,
-select,
-textarea,
-button {
-  font: inherit;
-  color: inherit;
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
 }
 
 .fade-enter-active,

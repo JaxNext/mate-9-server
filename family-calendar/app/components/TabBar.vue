@@ -91,7 +91,7 @@ watch(
         <span>{{ tab.label }}</span>
         <span
           v-if="tab.path === '/' && pending"
-          class="absolute top-1 left-[calc(50%+5px)] min-w-[16px] rounded-full bg-error px-1 text-center text-[10px] leading-4 font-medium text-white"
+          class="absolute top-1 left-[calc(50%+5px)] min-w-[16px] rounded-full bg-error px-1 text-center text-[10px] leading-4 font-medium text-on-error"
         >
           {{ pending > 99 ? '99+' : pending }}
         </span>
