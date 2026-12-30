@@ -26,6 +26,6 @@ else
 fi
 
 echo "==> 验证（手机本机自访问）"
-ssh "$HOST" 'curl -s -o /dev/null -w "首页 HTTP %{http_code}\n" --max-time 5 http://127.0.0.1:8080/; curl -s -o /dev/null -w "API  HTTP %{http_code}\n" --max-time 5 http://127.0.0.1:8080/api/status'
+ssh "$HOST" 'curl -s -o /dev/null -w "首页 HTTP %{http_code}\n" --max-time 5 http://127.0.0.1:8080/; curl -s -o /dev/null -w "监控 HTTP %{http_code}\n" --max-time 5 http://127.0.0.1:8080/monitor/; curl -s -o /dev/null -w "API  HTTP %{http_code}\n" --max-time 5 http://127.0.0.1:8080/api/status'
 
 echo "==> 完成"

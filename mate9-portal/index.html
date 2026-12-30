@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Mate9 家庭服务</title>
+    <style>
+      :root {
+        --bg-light: #f4f6f8;
+        --bg-dark: #0f1419;
+        --surface-light: #ffffff;
+        --surface-dark: #182028;
+        --surface-hover-light: #f9fbfc;
+        --surface-hover-dark: #1f2933;
+        --border-light: #e2e8f0;
+        --border-dark: #28333e;
+        --text-light: #0f172a;
+        --text-dark: #f1f5f9;
+        --muted-light: #475569;
+        --muted-dark: #94a3b8;
+        --badge-bg-light: #f1f5f9;
+        --badge-bg-dark: #24303c;
+        --accent-light: #0f766e;
+        --accent-dark: #2dd4bf;
+        --shadow-light: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 12px rgb(15 23 42 / 0.04);
+        --shadow-dark: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 16px rgb(0 0 0 / 0.25);
+
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-hover: var(--surface-hover-light);
+        --border: var(--border-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --badge-bg: var(--badge-bg-light);
+        --accent: var(--accent-light);
+        --shadow: var(--shadow-light);
+
+        @media (prefers-color-scheme: dark) {
+          --bg: var(--bg-dark);
+          --surface: var(--surface-dark);
+          --surface-hover: var(--surface-hover-dark);
+          --border: var(--border-dark);
+          --text: var(--text-dark);
+          --muted: var(--muted-dark);
+          --badge-bg: var(--badge-bg-dark);
+          --accent: var(--accent-dark);
+          --shadow: var(--shadow-dark);
+        }
+
+        @supports (color: light-dark(white, black)) {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface: light-dark(var(--surface-light), var(--surface-dark));
+          --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
+          --text: light-dark(var(--text-light), var(--text-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --badge-bg: light-dark(var(--badge-bg-light), var(--badge-bg-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+        }
+
+        color-scheme: light dark;
+        accent-color: var(--accent);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+          'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        padding: max(1.5rem, env(safe-area-inset-top)) 1rem
+          max(2rem, env(safe-area-inset-bottom));
+      }
+
+      .page {
+        width: 100%;
+        max-width: 56rem;
+        margin: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+      }
+
+      .page-header h1 {
+        margin: 0;
+        font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .page-header p {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+
+      .host-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+        gap: 1rem;
+      }
+
+      .card-link {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        border-radius: 1rem;
+        outline-offset: 3px;
+      }
+
+      .card-link:focus-visible {
+        outline: 2px solid var(--accent);
+      }
+
+      .card {
+        height: 100%;
+        padding: 1.25rem;
+        border-radius: 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto 1fr;
+        column-gap: 0.9rem;
+        row-gap: 0.35rem;
+        align-items: start;
+        transition:
+          transform 160ms ease,
+          border-color 160ms ease,
+          background-color 160ms ease;
+      }
+
+      .card-link:hover .card {
+        background: var(--surface-hover);
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+
+      .card-link:active .card {
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card {
+          transition: none;
+        }
+        .card-link:hover .card {
+          transform: none;
+        }
+      }
+
+      .card > svg {
+        grid-row: 1 / -1;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0.55rem;
+        border-radius: 0.75rem;
+        flex-shrink: 0;
+      }
+
+      .icon-calendar {
+        color: #0284c7;
+        background: rgb(2 132 199 / 0.12);
+      }
+
+      .icon-storage {
+        color: #d97706;
+        background: rgb(217 119 6 / 0.12);
+      }
+
+      .icon-book {
+        color: #7c3aed;
+        background: rgb(124 58 237 / 0.12);
+      }
+
+      .icon-monitor {
+        color: #0f766e;
+        background: rgb(15 118 110 / 0.12);
+      }
+
+      .icon-web {
+        color: #4f46e5;
+        background: rgb(79 70 229 / 0.12);
+      }
+
+      .card > header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        min-height: 1.75rem;
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 600;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.55;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        background: var(--badge-bg);
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.45;
+      }
+
+      .dot.online {
+        background: #10b981;
+        opacity: 1;
+      }
+
+      .dot.offline {
+        background: #ef4444;
+        opacity: 1;
+      }
+
+      .state-box {
+        grid-column: 1 / -1;
+        padding: 2rem 1.25rem;
+        border-radius: 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+
+      .retry-btn {
+        margin-top: 0.75rem;
+        padding: 0.45rem 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border);
+        background: var(--badge-bg);
+        color: var(--text);
+        font: inherit;
+        font-size: 0.875rem;
+        cursor: pointer;
+      }
+
+      .retry-btn:hover {
+        border-color: var(--accent);
+      }
+
+      .page-footer {
+        color: var(--muted);
+        font-size: 0.8125rem;
+        text-align: center;
+        padding-top: 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="page-header">
+        <div>
+          <h1>Mate9 家庭服务</h1>
+          <p>家里常用的网页都在这里，直接点开就能用。</p>
+        </div>
+        <div class="host-pill" id="host-pill">
+          <span class="dot" id="server-dot" aria-hidden="true"></span>
+          <span id="host-label">192.168.123.33</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="grid" id="service-grid" aria-label="服务列表">
+          <div class="state-box">正在加载服务列表…</div>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        仅限家庭局域网访问 · 建议将本页添加到手机桌面或浏览器书签
+      </footer>
+    </div>
+
+    <script>
+      (() => {
+        const { protocol, hostname } = window.location
+        const host = hostname || '192.168.123.33'
+        document.getElementById('host-label').textContent = host
+
+        const ICONS = {
+          calendar: {
+            cls: 'icon-calendar',
+            paths:
+              '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+          },
+          storage: {
+            cls: 'icon-storage',
+            paths:
+              '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+          },
+          book: {
+            cls: 'icon-book',
+            paths:
+              '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+          },
+          monitor: {
+            cls: 'icon-monitor',
+            paths: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+          },
+          web: {
+            cls: 'icon-web',
+            paths:
+              '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+          },
+        }
+
+        // 已知服务的中文展示信息；未列出的新服务也会按 pm2 返回的端口自动生成卡片
+        const SERVICE_META = {
+          'family-calendar': {
+            title: '家庭日历',
+            desc: '日程待办、周期性家务提醒与农历生日记录',
+            icon: 'calendar',
+          },
+          'storage-room': {
+            title: '储物间',
+            desc: '储物盒与大件物品拍照登记、标签搜索与数量盘点',
+            icon: 'storage',
+          },
+          'manual-library': {
+            title: '说明书文档库',
+            desc: '家电与设备说明书归档、查阅与检索',
+            icon: 'book',
+          },
+          'mate9-monitor': {
+            title: '服务器监控',
+            desc: '查看 Mate9 CPU、内存、磁盘、电量与服务状态',
+            href: '/monitor/',
+            badge: '/monitor',
+            icon: 'monitor',
+          },
+        }
+
+        const grid = document.getElementById('service-grid')
+        const serverDot = document.getElementById('server-dot')
+
+        function createCard(item) {
+          const meta = SERVICE_META[item.name] || {}
+          const icon = ICONS[meta.icon || 'web']
+          const href = meta.href || `${protocol}//${host}:${item.port}`
+          const badge = meta.badge || `:${item.port}`
+
+          const link = document.createElement('a')
+          link.className = 'card-link'
+          link.href = href
+
+          const article = document.createElement('article')
+          article.className = 'card'
+
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+          svg.setAttribute('class', icon.cls)
+          svg.setAttribute('viewBox', '0 0 24 24')
+          svg.setAttribute('fill', 'none')
+          svg.setAttribute('stroke', 'currentColor')
+          svg.setAttribute('stroke-width', '2')
+          svg.setAttribute('stroke-linecap', 'round')
+          svg.setAttribute('stroke-linejoin', 'round')
+          svg.setAttribute('aria-hidden', 'true')
+          svg.innerHTML = icon.paths
+
+          const header = document.createElement('header')
+          const h2 = document.createElement('h2')
+          h2.textContent = meta.title || item.name
+
+          const badgeEl = document.createElement('span')
+          badgeEl.className = 'badge'
+          const dot = document.createElement('span')
+          dot.className = `dot ${item.status === 'online' ? 'online' : 'offline'}`
+          dot.setAttribute('aria-hidden', 'true')
+          const badgeText = document.createElement('span')
+          badgeText.textContent = badge
+          badgeEl.append(dot, badgeText)
+          header.append(h2, badgeEl)
+
+          const desc = document.createElement('p')
+          desc.textContent = meta.desc || `端口 ${item.port} 网页服务`
+
+          article.append(svg, header, desc)
+          link.append(article)
+          return link
+        }
+
+        async function loadServices() {
+          const controller = new AbortController()
+          const timer = setTimeout(() => controller.abort(), 8000)
+
+          try {
+            const res = await fetch('/api/status', { signal: controller.signal })
+            if (!res.ok) throw new Error(`HTTP ${res.status}`)
+            const data = await res.json()
+            serverDot.className = 'dot online'
+
+            const services = (data.services || [])
+              .filter(
+                (s) =>
+                  s.source === 'pm2' &&
+                  (typeof s.port === 'number' || s.name === 'mate9-monitor'),
+              )
+              .sort((a, b) => (a.port ?? 99999) - (b.port ?? 99999))
+
+            if (!services.length) {
+              grid.innerHTML = '<div class="state-box">暂未检测到运行中的网页服务</div>'
+              return
+            }
+
+            grid.replaceChildren(...services.map(createCard))
+          } catch {
+            serverDot.className = 'dot offline'
+            grid.innerHTML =
+              '<div class="state-box">无法获取服务列表，请确认监控服务已启动。<br><button class="retry-btn" type="button">重新加载</button></div>'
+            grid.querySelector('.retry-btn')?.addEventListener('click', loadServices)
+          } finally {
+            clearTimeout(timer)
+          }
+        }
+
+        loadServices()
+      })()
+    </script>
+  </body>
+</html>

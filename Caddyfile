@@ -2,8 +2,14 @@
 	handle /api/* {
 		reverse_proxy 127.0.0.1:3100
 	}
-	handle {
+	redir /monitor /monitor/ 308
+	handle_path /monitor/* {
 		root * {$HOME}/mate9-monitor-web
+		try_files {path} /index.html
+		file_server
+	}
+	handle {
+		root * {$HOME}/mate9-portal
 		file_server
 	}
 }

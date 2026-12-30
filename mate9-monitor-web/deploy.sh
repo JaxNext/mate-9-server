@@ -16,4 +16,4 @@ echo "==> 上传 dist 到 $HOST:~/$REMOTE_DIR"
 ssh "$HOST" "mkdir -p ~/$REMOTE_DIR"
 rsync -az --delete dist/ "$HOST:~/$REMOTE_DIR/"
 
-echo "==> 完成，访问 http://$HOST:8080（本机访问用 Mate9 的局域网 IP）"
+echo "==> 完成，访问 http://$HOST:8080/monitor/（本机访问用 Mate9 的局域网 IP）"

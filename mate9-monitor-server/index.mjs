@@ -6,6 +6,8 @@ import os from 'node:os'
 
 const PORT = Number(process.env.PORT || 3100)
 const INTERVAL = Number(process.env.INTERVAL || 2000)
+const PM2_INTERVAL = Number(process.env.PM2_INTERVAL || 15000)
+const PM2_TIMEOUT = Number(process.env.PM2_TIMEOUT || 10000)
 
 const execAsync = (cmd, timeout = 2000) =>
   new Promise((resolve) => {
@@ -188,27 +190,45 @@ const checkPort = (port) =>
     socket.once('error', () => done(false))
   })
 
-async function collectServices() {
-  const services = []
-  const out = await execAsync('pm2 jlist --silent', 3000)
-  if (out) {
-    try {
-      for (const p of JSON.parse(out)) {
-        services.push({
-          name: p.name,
-          source: 'pm2',
-          status: p.pm2_env?.status ?? 'unknown',
-          pid: p.pid ?? null,
-          cpu: p.monit?.cpu ?? null,
-          mem: p.monit?.memory ?? null,
-          restarts: p.pm2_env?.restart_time ?? 0,
-          uptime: p.pm2_env?.pm_uptime ?? null,
-        })
+let pm2Cache = []
+let pm2Refreshing = false
+
+async function refreshPm2() {
+  if (pm2Refreshing) return
+  pm2Refreshing = true
+  try {
+    // Mate9 上 pm2 jlist 单次耗时约 4-5s，需单独后台轮询并放宽超时，避免阻塞 2s 采集
+    const out = await execAsync('pm2 jlist --silent', PM2_TIMEOUT)
+    if (!out) return
+    const list = JSON.parse(out)
+    pm2Cache = list.map((p) => {
+      const rawPort = p.pm2_env?.PORT ?? p.pm2_env?.env?.PORT
+      const port = rawPort != null && Number.isFinite(Number(rawPort)) ? Number(rawPort) : undefined
+      return {
+        name: p.name,
+        source: 'pm2',
+        status: p.pm2_env?.status ?? 'unknown',
+        pid: p.pid ?? null,
+        cpu: p.monit?.cpu ?? null,
+        mem: p.monit?.memory ?? null,
+        restarts: p.pm2_env?.restart_time ?? 0,
+        uptime: p.pm2_env?.pm_uptime ?? null,
+        ...(port !== undefined ? { port } : {}),
       }
-    } catch {
-      // pm2 输出异常时忽略，继续用端口探测
-    }
+    })
+  } catch {
+    // pm2 输出异常时保留上次缓存
+  } finally {
+    pm2Refreshing = false
   }
+}
+
+setInterval(refreshPm2, PM2_INTERVAL)
+const pm2Ready = refreshPm2()
+
+async function collectServices() {
+  await pm2Ready
+  const services = [...pm2Cache]
   const ports = [
     { name: 'caddy', port: 8080 },
     { name: 'sshd', port: 8022 },
